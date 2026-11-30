@@ -1565,6 +1565,7 @@ let favorites = [];
 let compareList = [];
 let currentUser = null;
 let pendingFavoriteId = null;
+let openFavAfterLogin = false;
 let authMode = "login";
 const authDialog = document.querySelector("#authDialog");
 const authForm = document.querySelector("#authForm");
@@ -1628,6 +1629,7 @@ if(authReady()){
     currentUser = user || null;
     if(user){ await loadCloudFavorites(); updateAccountUI(); authDialog.close();
       if(pendingFavoriteId !== null){ const id=pendingFavoriteId; pendingFavoriteId=null; await toggleFav(id); }
+      else if(openFavAfterLogin){ openFavAfterLogin=false; openFavorites(); }
     }else{ favorites=[]; syncStates(); updateAccountUI(); }
   });
 }else{ updateAccountUI(); }
@@ -1808,8 +1810,17 @@ function syncStates(){
     btn.textContent = on ? "✓" : "⇄"; btn.classList.toggle("on", on);
   });
   favCount.textContent = favorites.length;
+  document.querySelectorAll("[data-fav-count]").forEach(el => { el.textContent = favorites.length; if(el.classList.contains("badge")) el.hidden = favorites.length === 0; });
   compareBar.hidden = compareList.length === 0;
   document.querySelector("#compareText").textContent = `${compareList.length}/3 MOBIL`;
+}
+function showToast(message, actionLabel, onAction){
+  let t = document.querySelector("#thomyToast");
+  if(!t){ t = document.createElement("div"); t.id = "thomyToast"; t.className = "toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.textContent = "";
+  const msg = document.createElement("span"); msg.textContent = message; t.appendChild(msg);
+  if(actionLabel){ const b = document.createElement("button"); b.type = "button"; b.textContent = actionLabel; b.addEventListener("click", () => { t.classList.remove("show"); if(onAction) onAction(); }); t.appendChild(b); }
+  t.classList.add("show"); clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 4500);
 }
 async function toggleFav(id){
   id = Number(id);
@@ -1817,7 +1828,7 @@ async function toggleFav(id){
   const wasSaved = favorites.includes(id);
   favorites = wasSaved ? favorites.filter(x => x !== id) : [...favorites, id];
   syncStates();
-  try{ await saveCloudFavorite(id, !wasSaved); }
+  try{ await saveCloudFavorite(id, !wasSaved); showToast(wasSaved ? "Dihapus dari favorit" : "Tersimpan ke favorit ♥", wasSaved ? null : "LIHAT", () => openFavorites()); }
   catch(err){ favorites = wasSaved ? [...favorites,id] : favorites.filter(x=>x!==id); syncStates(); console.error(err); alert("Gagal menyimpan wishlist. Periksa koneksi dan aturan Firestore."); }
 }
 function toggleCompare(id){
@@ -1844,15 +1855,17 @@ function miniCard(car){
   return `<div class="fav-row"><img class="car-photo" data-car="${car.id}" alt="${car.brand} ${car.name}" hidden><div class="fav-ph"><div class="photo-placeholder"><span>${car.brand.toUpperCase()}</span></div></div><div><small>${car.brand.toUpperCase()} · ${car.year}</small><b>${car.name}</b></div><button class="mini-btn" data-unfav="${car.id}" aria-label="Hapus">✕</button></div>`;
 }
 function openFavorites(){
-  if(!currentUser){ openAuth("login"); return; }
+  if(!currentUser){ openFavAfterLogin = true; openAuth("login"); return; }
   const list = favorites.map(byId).filter(Boolean);
   const msg = "Halo Thomy Showroom, saya tertarik dengan mobil berikut:\n" + list.map((c,i) => `${i+1}. ${c.brand} ${c.name} (${c.year})`).join("\n") + "\nBoleh minta informasi harga dan ketersediaannya?";
-  dialogContent.innerHTML = `<div class="panel-dialog"><p class="eyebrow">DAFTAR FAVORIT</p><h3>Mobil pilihanmu</h3>${
+  dialogContent.innerHTML = `<div class="panel-dialog"><p class="eyebrow">DAFTAR FAVORIT</p><h3>Mobil pilihanmu (${list.length})</h3>${
     list.length ? list.map(miniCard).join("") + `<a class="button button-orange detail-wa" href="https://wa.me/${CONTACT_WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">TANYA ${list.length} MOBIL VIA WHATSAPP ↗</a>`
     : '<p class="detail-description">Belum ada favorit. Tekan ikon ♡ pada kartu mobil untuk menyimpannya.</p>'}</div>`;
   hydratePhotos(dialogContent); dialog.showModal();
 }
 document.querySelector("#openFavorites").addEventListener("click", openFavorites);
+document.addEventListener("click", e => { if(e.target.closest("[data-open-favorites]")) openFavorites(); });
+document.querySelector("#accountFavButton").addEventListener("click", () => { authDialog.close(); openFavorites(); });
 dialogContent.addEventListener("click", event => {
   const un = event.target.closest("[data-unfav]");
   if(un){ toggleFav(un.dataset.unfav).then(()=>openFavorites()); }

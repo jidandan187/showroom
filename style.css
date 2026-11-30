@@ -784,3 +784,31 @@ body{padding-bottom:0}
 .view-home .home-news-list .news-body{padding:10px!important}
 .view-home .home-news-list .news-body h3{font-size:12px!important;line-height:1.3}
 @media(max-width:700px){.view-home .home-featured .news-card{height:142px!important;min-height:142px!important;grid-template-columns:36% minmax(0,1fr)}.view-home .home-featured .news-thumb{min-height:142px!important}.view-home .home-featured .news-body{padding:10px!important}.view-home .home-featured .news-body h3{font-size:13px!important}.view-home .home-news-list .news-thumb{height:78px!important;min-height:78px!important}.news-grid .news-thumb-fallback{min-height:116px!important}}
+
+/* v28: Firebase authentication and per-account wishlist */
+.auth-dialog{width:min(460px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid #e5e5e5;border-radius:22px;padding:0;background:#fff;color:#171717;box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.auth-dialog::backdrop{background:rgba(15,18,22,.62);backdrop-filter:blur(3px)}
+.auth-inner{padding:32px 28px 26px}
+.auth-inner .eyebrow{font-size:10px;letter-spacing:.14em;color:#f36b0a;font-weight:800}
+.auth-inner h2{font:700 clamp(34px,8vw,44px)/.98 var(--display);letter-spacing:-.065em;margin:15px 0 12px}
+.auth-inner h2 span{color:#f36b0a}
+.auth-intro{font-size:13px;line-height:1.6;color:#666;margin:0 0 22px}
+.auth-close{position:absolute;right:13px;top:12px;border:0;border-radius:50%;width:34px;height:34px;background:#f2f2f2;color:#222;font-size:23px;cursor:pointer}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#f3f4f5;border-radius:12px;margin-bottom:20px}
+.auth-tabs button{border:0;border-radius:9px;padding:11px 8px;background:transparent;color:#777;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.auth-tabs button.active{background:#fff;color:#171717;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.auth-form{display:grid;gap:14px}
+.auth-form label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#444}
+.auth-form input{width:100%;box-sizing:border-box;border:1px solid #dedfe2;border-radius:10px;padding:13px 12px;font:inherit;font-size:13px;outline:none;background:#fff;color:#171717}
+.auth-form input:focus{border-color:#f36b0a;box-shadow:0 0 0 3px rgba(243,107,10,.1)}
+.auth-form .button,.auth-dialog #logoutButton{width:100%;justify-content:center;margin-top:2px;min-height:46px}
+.auth-form .button:disabled{opacity:.6;cursor:wait}
+.auth-message{min-height:16px;margin:0;color:#32804c;font-size:11px;line-height:1.4}
+.auth-message.error{color:#c43e32}
+.auth-note{display:block;margin-top:18px;color:#888;font-size:10px;line-height:1.5;text-align:center}
+.account-email{padding:14px;border-radius:10px;background:#f5f6f7;font-size:13px;color:#555;overflow-wrap:anywhere}
+#accountPanel[hidden],#authNameWrap[hidden],.auth-tabs[hidden],#authForm[hidden]{display:none!important}
+@media(max-width:650px){.auth-inner{padding:30px 22px 23px}.auth-dialog{border-radius:18px}}
+
+.account-cta{border:1px solid #dedede;border-radius:999px;background:#fff;color:#222;padding:10px 14px;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}.account-cta:hover{border-color:#f36b0a;color:#e65f08}
+@media(max-width:650px){.account-cta{margin-left:auto;margin-right:10px;padding:9px 11px;font-size:9px}.site-header{gap:8px}.menu-toggle{flex:0 0 auto}}

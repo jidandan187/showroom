@@ -71,7 +71,7 @@ v13: Panel filter (merek, tipe bodi, kapasitas, bahan bakar), urutan (terlaris/t
 2. Ubah kolom `status` (ready / indent / sold / cari), `kondisi` (baru / bekas), `warna`, `km`, `harga` (contoh: Rp 250 juta; kosongkan = Tanya harga), `foto1`–`foto3` (link gambar), `catatan`.
 3. Tambah mobil baru: isi baris dengan id baru (mis. 100), `brand`, `name`, `tahun`.
 4. File → Share → Publish to web → pilih sheet → format CSV → Publish. Salin link.
-5. Tempel link itu ke `SHEET_CSV_URL` di bagian atas blok "v14" pada `script.js`.
+5. Pada versi v23 ini, link CSV Google Sheet sudah dipasang di `SHEET_CSV_URL` pada `script.js`. Jika nanti memakai sheet berbeda, ganti URL tersebut.
 
 ## v15
 - Perbaikan: foto kartu tidak lagi macet di "MEMUAT FOTO…" (penyebab: lazy-load pada gambar tersembunyi). Foto kini dimuat lewat preload dan ada batas waktu 15 detik.

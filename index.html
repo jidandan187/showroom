@@ -19,13 +19,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=26" rel="stylesheet"/>
+<link href="style.css?v=28" rel="stylesheet"/>
 </head>
 <body>
 <header class="site-header">
 <a aria-label="Thomy Showroom home" class="brand" href="#">THOMY<span>.</span><small class="brand-subtitle">S H O W R O O M</small></a>
 <nav aria-label="Navigasi utama" class="desktop-nav"><a data-view="home" href="#home">BERANDA</a><a data-view="catalog" href="#catalog">KATALOG</a><a data-view="news" href="#news">BERITA</a><a data-view="about" href="#about">TENTANG</a></nav>
-<a class="header-cta" data-find="" data-view="about" href="#about">CARIKAN MOBIL <span>↗</span></a>
+<button class="account-cta" id="accountButton" type="button">LOGIN / DAFTAR</button><a class="header-cta" data-find="" data-view="about" href="#about">CARIKAN MOBIL <span>↗</span></a>
 <button aria-expanded="false" aria-label="Buka menu" class="menu-toggle">☰</button>
 </header>
 <main>
@@ -205,10 +205,33 @@
 <a aria-label="Chat Thomy Showroom via WhatsApp" class="whatsapp-float" href="#kontak" id="floatingWhatsapp" rel="noopener" target="_blank"><span class="wa-symbol"><svg aria-hidden="true" fill="currentColor" height="22" viewbox="0 0 24 24" width="22"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 15l-.3-.18-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.5.07-.73.35-.25.27-.95.93-.95 2.27s.98 2.63 1.12 2.81c.13.18 1.9 3.05 4.7 4.15 2.33.92 2.8.74 3.3.7.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.19.16-1.3-.07-.12-.25-.19-.52-.32-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07-.27-.14-1.16-.43-2.2-1.36-.81-.72-1.36-1.62-1.52-1.89-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.5-.84-2.05-.22-.52-.45-.45-.61-.46h-.52z"></path></svg></span><span class="wa-text">CHAT WHATSAPP</span><b class="wa-arrow">↗</b></a>
 <footer class="footer"><a class="brand" href="#">THOMY<span>.</span></a><span>SIAP MENEMANI PERJALANANMU.</span><span>© 2026 THOMY SHOWROOM · v20</span></footer>
 <div class="compare-bar" hidden="" id="compareBar"><span id="compareText">0 MOBIL</span><button id="compareOpen" type="button">BANDINGKAN ↗</button><button aria-label="Kosongkan" id="compareClear" type="button">✕</button></div>
+<dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+  <button class="auth-close" type="button" id="authClose" aria-label="Tutup">×</button>
+  <div class="auth-inner">
+    <p class="eyebrow">THOMY SHOWROOM / MEMBER</p>
+    <h2 id="authTitle">Simpan mobil<br><span>impianmu.</span></h2>
+    <p class="auth-intro">Login untuk menyimpan mobil favorit ke akunmu dan mengaksesnya dari perangkat lain.</p>
+    <div class="auth-tabs"><button type="button" class="active" data-auth-mode="login">LOGIN</button><button type="button" data-auth-mode="register">DAFTAR AKUN</button></div>
+    <form id="authForm" class="auth-form">
+      <label id="authNameWrap" hidden>Nama lengkap<input id="authName" type="text" autocomplete="name" placeholder="Nama kamu"></label>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimal 6 karakter"></label>
+      <p id="authMessage" class="auth-message" role="status"></p>
+      <button class="button button-dark" id="authSubmit" type="submit">LOGIN</button>
+    </form>
+    <div id="accountPanel" hidden><p id="accountEmail" class="account-email"></p><button class="button button-dark" id="logoutButton" type="button">KELUAR</button></div>
+    <small class="auth-note">Akun dan wishlist disimpan dengan aman melalui Firebase.</small>
+  </div>
+</dialog>
 <dialog class="car-dialog" id="carDialog">
 <button aria-label="Tutup detail" class="dialog-close" id="dialogClose">×</button>
 <div id="dialogContent"></div>
 </dialog>
-<script src="script.js?v=25"></script><script src="app-navigation.js?v=4"></script>
+<script src="firebase-config.js?v=1"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-init.js?v=1"></script>
+<script src="script.js?v=28"></script><script src="app-navigation.js?v=4"></script>
 <nav aria-label="Navigasi bawah" class="bottom-nav"><button class="bottom-nav-item active" data-view="home" type="button"><span class="bottom-icon">⌂</span><span>Beranda</span></button><button class="bottom-nav-item" data-view="catalog" type="button"><span class="bottom-icon">▣</span><span>Katalog</span></button><button class="bottom-nav-item" data-view="news" type="button"><span class="bottom-icon">▤</span><span>Berita</span></button><button class="bottom-nav-item" data-view="about" type="button"><span class="bottom-icon">●</span><span>Tentang</span></button><a class="bottom-nav-item bottom-wa" href="https://wa.me/6287886555076" rel="noopener" target="_blank"><span class="bottom-icon">◉</span><span>WhatsApp</span></a></nav></body>
 </html>

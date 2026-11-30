@@ -1561,8 +1561,94 @@ const seatSelect = document.querySelector("#seatSelect");
 const sortSelect = document.querySelector("#sortSelect");
 const loadList = key => { try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; } };
 const saveList = (key, list) => { try{ localStorage.setItem(key, JSON.stringify(list)); }catch(e){} };
-let favorites = loadList("thomy-fav");
+let favorites = [];
 let compareList = [];
+let currentUser = null;
+let pendingFavoriteId = null;
+let authMode = "login";
+const authDialog = document.querySelector("#authDialog");
+const authForm = document.querySelector("#authForm");
+const authMessage = document.querySelector("#authMessage");
+const accountButton = document.querySelector("#accountButton");
+const authNameWrap = document.querySelector("#authNameWrap");
+const accountPanel = document.querySelector("#accountPanel");
+const authTabs = document.querySelectorAll("[data-auth-mode]");
+const authReady = () => Boolean(window.thomyAuth && window.thomyDb);
+function setAuthMessage(message, isError=true){ authMessage.textContent = message || ""; authMessage.classList.toggle("error", isError); }
+function setAuthMode(mode){
+  authMode = mode;
+  authTabs.forEach(b => b.classList.toggle("active", b.dataset.authMode === mode));
+  authNameWrap.hidden = mode !== "register";
+  document.querySelector("#authTitle").innerHTML = mode === "register" ? 'Buat akun<br><span>Thomy-mu.</span>' : 'Simpan mobil<br><span>impianmu.</span>';
+  document.querySelector("#authSubmit").textContent = mode === "register" ? "BUAT AKUN" : "LOGIN";
+  document.querySelector("#authPassword").autocomplete = mode === "register" ? "new-password" : "current-password";
+  setAuthMessage("");
+}
+function openAuth(mode="login", favoriteId=null){
+  pendingFavoriteId = favoriteId == null ? null : Number(favoriteId);
+  setAuthMode(mode);
+  if(!authDialog.open) authDialog.showModal();
+  if(!authReady()) setAuthMessage("Firebase belum dikonfigurasi. Isi firebase-config.js terlebih dahulu.");
+}
+function updateAccountUI(){
+  accountButton.textContent = currentUser ? "AKUN SAYA" : "LOGIN / DAFTAR";
+  if(currentUser){
+    document.querySelector("#accountPanel").hidden = false;
+    authForm.hidden = true;
+    document.querySelector("#accountEmail").textContent = currentUser.email || "Akun Thomy Showroom";
+    authNameWrap.hidden = true;
+    document.querySelector("#authTitle").innerHTML = 'Akun <span>Thomy.</span>';
+    document.querySelector(".auth-intro").textContent = "Wishlist mobilmu tersimpan di akun ini.";
+    document.querySelector(".auth-tabs").hidden = true;
+  }else{
+    accountPanel.hidden = true; authForm.hidden = false;
+    document.querySelector(".auth-intro").textContent = "Login untuk menyimpan mobil favorit ke akunmu dan mengaksesnya dari perangkat lain.";
+    document.querySelector(".auth-tabs").hidden = false;
+  }
+}
+async function loadCloudFavorites(){
+  if(!currentUser || !authReady()) return;
+  try{
+    const snap = await window.thomyDb.collection("users").doc(currentUser.uid).collection("favorites").get();
+    favorites = snap.docs.map(d => Number(d.id)).filter(Number.isFinite);
+    syncStates();
+  }catch(err){ console.error("Gagal memuat wishlist",err); alert("Wishlist belum bisa dimuat. Periksa aturan keamanan Firestore."); }
+}
+async function saveCloudFavorite(id, shouldSave){
+  const ref = window.thomyDb.collection("users").doc(currentUser.uid).collection("favorites").doc(String(id));
+  if(shouldSave) await ref.set({carId:Number(id), savedAt: firebase.firestore.FieldValue.serverTimestamp()});
+  else await ref.delete();
+}
+function authErrorMessage(error){
+  const map={"auth/email-already-in-use":"Email sudah terdaftar.","auth/invalid-email":"Format email tidak valid.","auth/weak-password":"Password minimal 6 karakter.","auth/user-not-found":"Akun tidak ditemukan.","auth/wrong-password":"Password salah.","auth/invalid-credential":"Email atau password salah.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti."};
+  return map[error.code] || error.message || "Terjadi kesalahan. Coba lagi.";
+}
+if(authReady()){
+  window.thomyAuth.onAuthStateChanged(async user => {
+    currentUser = user || null;
+    if(user){ await loadCloudFavorites(); updateAccountUI(); authDialog.close();
+      if(pendingFavoriteId !== null){ const id=pendingFavoriteId; pendingFavoriteId=null; await toggleFav(id); }
+    }else{ favorites=[]; syncStates(); updateAccountUI(); }
+  });
+}else{ updateAccountUI(); }
+accountButton.addEventListener("click", () => { if(currentUser) openAuth(); else openAuth("login"); });
+document.querySelector("#authClose").addEventListener("click",()=>authDialog.close());
+authDialog.addEventListener("click",e=>{if(e.target===authDialog)authDialog.close();});
+authTabs.forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authMode)));
+authForm.addEventListener("submit",async e=>{
+  e.preventDefault(); if(!authReady()){setAuthMessage("Firebase belum dikonfigurasi. Isi firebase-config.js terlebih dahulu.");return;}
+  const email=document.querySelector("#authEmail").value.trim(); const password=document.querySelector("#authPassword").value;
+  const submit=document.querySelector("#authSubmit"); submit.disabled=true; setAuthMessage("Memproses...",false);
+  try{
+    if(authMode==="register"){
+      const cred=await window.thomyAuth.createUserWithEmailAndPassword(email,password);
+      const name=document.querySelector("#authName").value.trim();
+      if(name) await cred.user.updateProfile({displayName:name});
+      await window.thomyDb.collection("users").doc(cred.user.uid).set({email,displayName:name,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    }else await window.thomyAuth.signInWithEmailAndPassword(email,password);
+  }catch(err){setAuthMessage(authErrorMessage(err));}finally{submit.disabled=false;}
+});
+document.querySelector("#logoutButton").addEventListener("click",async()=>{if(authReady()) await window.thomyAuth.signOut(); authDialog.close();});
 
 function bodyOf(car){
   const c = car.category.toUpperCase();
@@ -1725,10 +1811,14 @@ function syncStates(){
   compareBar.hidden = compareList.length === 0;
   document.querySelector("#compareText").textContent = `${compareList.length}/3 MOBIL`;
 }
-function toggleFav(id){
+async function toggleFav(id){
   id = Number(id);
-  favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
-  saveList("thomy-fav", favorites); syncStates();
+  if(!currentUser){ openAuth("login", id); return; }
+  const wasSaved = favorites.includes(id);
+  favorites = wasSaved ? favorites.filter(x => x !== id) : [...favorites, id];
+  syncStates();
+  try{ await saveCloudFavorite(id, !wasSaved); }
+  catch(err){ favorites = wasSaved ? [...favorites,id] : favorites.filter(x=>x!==id); syncStates(); console.error(err); alert("Gagal menyimpan wishlist. Periksa koneksi dan aturan Firestore."); }
 }
 function toggleCompare(id){
   id = Number(id);
@@ -1738,7 +1828,7 @@ function toggleCompare(id){
   syncStates();
 }
 grid.addEventListener("click", event => {
-  const fav = event.target.closest("[data-fav]"); if(fav) toggleFav(fav.dataset.fav);
+  const fav = event.target.closest("[data-fav]"); if(fav) { toggleFav(fav.dataset.fav); return; }
   const cmp = event.target.closest("[data-compare]"); if(cmp) toggleCompare(cmp.dataset.compare);
 });
 [[brandSelect,"brand"],[bodySelect,"body"],[seatSelect,"seats"],[sortSelect,"sort"]].forEach(([el,key]) => el.addEventListener("change", () => { filters[key] = el.value; showAllCars = false; renderCars(); }));
@@ -1754,6 +1844,7 @@ function miniCard(car){
   return `<div class="fav-row"><img class="car-photo" data-car="${car.id}" alt="${car.brand} ${car.name}" hidden><div class="fav-ph"><div class="photo-placeholder"><span>${car.brand.toUpperCase()}</span></div></div><div><small>${car.brand.toUpperCase()} · ${car.year}</small><b>${car.name}</b></div><button class="mini-btn" data-unfav="${car.id}" aria-label="Hapus">✕</button></div>`;
 }
 function openFavorites(){
+  if(!currentUser){ openAuth("login"); return; }
   const list = favorites.map(byId).filter(Boolean);
   const msg = "Halo Thomy Showroom, saya tertarik dengan mobil berikut:\n" + list.map((c,i) => `${i+1}. ${c.brand} ${c.name} (${c.year})`).join("\n") + "\nBoleh minta informasi harga dan ketersediaannya?";
   dialogContent.innerHTML = `<div class="panel-dialog"><p class="eyebrow">DAFTAR FAVORIT</p><h3>Mobil pilihanmu</h3>${
@@ -1764,7 +1855,7 @@ function openFavorites(){
 document.querySelector("#openFavorites").addEventListener("click", openFavorites);
 dialogContent.addEventListener("click", event => {
   const un = event.target.closest("[data-unfav]");
-  if(un){ toggleFav(un.dataset.unfav); openFavorites(); }
+  if(un){ toggleFav(un.dataset.unfav).then(()=>openFavorites()); }
 });
 
 function openCompare(){
@@ -1791,7 +1882,7 @@ fillBrands();
 // ===== v14: status unit, booking, form layanan, data Google Sheet, link per mobil =====
 // Isi dengan link CSV Google Sheet yang sudah "Publish to web" (lihat README / data-unit-template.csv).
 // Kosongkan untuk memakai data bawaan.
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRRXRCQKA7RoKRrblcr2e63icY4jhDTTMiloyKUigXh-wUKguFSqcv7K4makTVScdNVxKg_mnphTSJN/pub?output=csv";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTvisrbseZM4DF_qLts_PhRpK152Pe9pHuy_mP7ObFks2-1JuvFOI7J23mcDIUFJJlVwlOAIZUD9nlK/pub?output=csv";
 const STATUS_LABEL = {ready:"READY", indent:"INDENT", sold:"TERJUAL", cari:"BISA DICARIKAN"};
 const STATUS_ALIAS = {tersedia:"ready", stok:"ready", stock:"ready", available:"ready", ada:"ready", siap:"ready", inden:"indent", preorder:"indent", po:"indent", terjual:"sold", habis:"sold", soldout:"sold", dicarikan:"cari", bisadicarikan:"cari"};
 const normStatus = v => { v = String(v || "").toLowerCase().replace(/[^a-z]/g, ""); return STATUS_LABEL[v] ? v : (STATUS_ALIAS[v] || "cari"); };

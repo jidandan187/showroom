@@ -855,3 +855,5 @@ html,body{max-width:100%;overflow-x:clip}
   .bottom-nav-item{font-size:9px!important}
 }
 @media(min-width:701px){.fav-cta{padding:10px 14px}.toast{bottom:40px}}
+.spec-list li{gap:16px}
+.spec-list li b{text-align:right}

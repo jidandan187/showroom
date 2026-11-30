@@ -52,7 +52,21 @@ const cars = [
   {id:48,brand:"Suzuki",name:"Fronx",year:2024,type:"bensin",category:"CROSSOVER",engine:"1.5L",transmission:"Manual / AT",seats:"5 penumpang",description:"Crossover gaya coupe dengan fitur modern.",price:"Tanya harga",image:""},
   {id:49,brand:"Mitsubishi",name:"Destinator",year:2025,type:"bensin",category:"SUV 3 ROW",engine:"1.5L Turbo",transmission:"CVT",seats:"7 penumpang",description:"SUV 7 penumpang terbaru dengan mesin turbo.",price:"Tanya harga",image:""},
   {id:50,brand:"Honda",name:"WR-V",year:2023,type:"bensin",category:"COMPACT SUV",engine:"1.5L i-VTEC",transmission:"CVT",seats:"5 penumpang",description:"SUV kompak Honda dengan kabin lega dan fitur lengkap.",price:"Tanya harga",image:""},
-  {id:51,brand:"Hyundai",name:"Stargazer",year:2023,type:"bensin",category:"MPV",engine:"1.5L",transmission:"IVT",seats:"7 penumpang",description:"MPV keluarga bergaya modern dengan kabin lapang.",price:"Tanya harga",image:""}
+  {id:51,brand:"Hyundai",name:"Stargazer",year:2023,type:"bensin",category:"MPV",engine:"1.5L",transmission:"IVT",seats:"7 penumpang",description:"MPV keluarga bergaya modern dengan kabin lapang.",price:"Tanya harga",image:""},
+  {id:52,brand:"BMW",name:"320i",year:2024,type:"bensin",category:"LUXURY SEDAN",engine:"2.0L 4-silinder turbo (TwinPower Turbo)",transmission:"8-percepatan Steptronic",seats:"5 penumpang",description:"Sedan sport premium dengan penggerak roda belakang dan karakter berkendara lincah.",price:"Tanya harga",image:""},
+  {id:53,brand:"BMW",name:"X1",year:2024,type:"bensin",category:"PREMIUM COMPACT SUV",engine:"1.5L 3-silinder turbo",transmission:"7-percepatan DCT",seats:"5 penumpang",description:"SUV kompak premium yang lega, modern, dan mudah dipakai harian.",price:"Tanya harga",image:""},
+  {id:54,brand:"BMW",name:"X5",year:2023,type:"bensin",category:"PREMIUM SUV",engine:"3.0L 6-silinder turbo",transmission:"8-percepatan Steptronic",seats:"5–7 penumpang",description:"SUV premium besar dengan mesin enam silinder bertenaga dan penggerak semua roda.",price:"Tanya harga",image:""},
+  {id:55,brand:"BMW",name:"iX1",year:2024,type:"listrik",category:"ELECTRIC PREMIUM SUV",engine:"Dual motor (xDrive30)",transmission:"—",seats:"5 penumpang",description:"SUV listrik premium dengan akselerasi kuat dan kabin modern.",price:"Tanya harga",image:""},
+  {id:56,brand:"Mercedes-Benz",name:"C-Class",year:2024,type:"bensin",category:"LUXURY SEDAN",engine:"1.5L 4-silinder turbo, mild hybrid (EQ Boost)",transmission:"9G-TRONIC (9-percepatan)",seats:"5 penumpang",description:"Sedan mewah ikonik dengan kabin berteknologi dan kenyamanan khas Mercedes-Benz.",price:"Tanya harga",image:""},
+  {id:57,brand:"Mercedes-Benz",name:"E-Class",year:2024,type:"bensin",category:"LUXURY SEDAN",engine:"2.0L 4-silinder turbo, mild hybrid",transmission:"9G-TRONIC (9-percepatan)",seats:"5 penumpang",description:"Sedan eksekutif mewah dengan ruang kabin lega dan fitur keselamatan lengkap.",price:"Tanya harga",image:""},
+  {id:58,brand:"Mercedes-Benz",name:"GLA",year:2023,type:"bensin",category:"PREMIUM COMPACT SUV",engine:"1.3L 4-silinder turbo",transmission:"7G-DCT (7-percepatan)",seats:"5 penumpang",description:"SUV kompak mewah yang lincah untuk perkotaan dengan gaya sporty.",price:"Tanya harga",image:""},
+  {id:59,brand:"Mercedes-Benz",name:"GLC",year:2024,type:"bensin",category:"PREMIUM SUV",engine:"2.0L 4-silinder turbo, mild hybrid",transmission:"9G-TRONIC (9-percepatan)",seats:"5 penumpang",description:"SUV mewah menengah dengan penggerak 4MATIC dan kabin berteknologi tinggi.",price:"Tanya harga",image:""},
+  {id:60,brand:"Mercedes-Benz",name:"EQB",year:2023,type:"listrik",category:"ELECTRIC PREMIUM SUV",engine:"Motor tunggal / dual (tergantung varian)",transmission:"—",seats:"5–7 penumpang",description:"SUV listrik mewah dengan ruang keluarga dan opsi tiga baris.",price:"Tanya harga",image:""},
+  {id:61,brand:"Audi",name:"Q3",year:2023,type:"bensin",category:"PREMIUM COMPACT SUV",engine:"1.4L 4-silinder TFSI turbo",transmission:"7-percepatan S tronic",seats:"5 penumpang",description:"SUV kompak premium dengan desain tegas dan kabin berkelas.",price:"Tanya harga",image:""},
+  {id:62,brand:"Volvo",name:"XC60",year:2023,type:"hybrid",category:"PREMIUM SUV",engine:"2.0L 4-silinder turbo, mild hybrid (B5)",transmission:"8-percepatan Geartronic",seats:"5 penumpang",description:"SUV mewah asal Swedia dengan fokus keselamatan dan kenyamanan.",price:"Tanya harga",image:""},
+  {id:63,brand:"Lexus",name:"RX 350h",year:2023,type:"hybrid",category:"PREMIUM SUV",engine:"2.5L bensin + motor listrik (hybrid)",transmission:"—",seats:"5 penumpang",description:"SUV hybrid mewah dengan kabin senyap dan kenyamanan khas Lexus.",price:"Tanya harga",image:""},
+  {id:64,brand:"Toyota",name:"Alphard",year:2023,type:"bensin",category:"LUXURY MPV",engine:"2.5L bensin / 2.5L hybrid (tergantung varian)",transmission:"—",seats:"7 penumpang",description:"MPV mewah dengan kabin ala lounge, favorit untuk keluarga dan eksekutif.",price:"Tanya harga",image:""},
+  {id:65,brand:"Mazda",name:"CX-5",year:2023,type:"bensin",category:"COMPACT SUV",engine:"2.5L 4-silinder SkyActiv-G",transmission:"6-percepatan otomatis",seats:"5 penumpang",description:"SUV kompak dengan desain elegan dan handling responsif.",price:"Tanya harga",image:""}
 ];
 
 
@@ -109,7 +123,21 @@ const imageHints = {
   48:[["Suzuki Fronx",["fronx"]]],
   49:[["Mitsubishi Destinator",["destinator"]]],
   50:[["Honda WR-V",["wrv"]]],
-  51:[["Hyundai Stargazer",["stargazer"]]]
+  51:[["Hyundai Stargazer",["stargazer"]]],
+  52:[["BMW 3 Series G20 320i", ["3series"], ["touring", "m3", "e90", "f30", "e46"], ["g20", "320i"]], ["BMW 3 Series", ["3series"], ["m3"]]],
+  53:[["BMW X1 U11", ["x1"], ["x1m", "ix1"], ["u11"]], ["BMW X1", ["x1"], ["ix1"]]],
+  54:[["BMW X5 G05", ["x5"], ["x5m"], ["g05"]], ["BMW X5", ["x5"], ["x5m"]]],
+  55:[["BMW iX1", ["ix1"]]],
+  56:[["Mercedes-Benz C-Class W206", ["w206"], ["amg43", "c63", "estate", "t-modell"], ["c200", "c300"]], ["Mercedes-Benz C 200", ["c200"], ["c63"]]],
+  57:[["Mercedes-Benz E-Class W214", ["w214"], ["estate", "e63"]], ["Mercedes-Benz E-Class", ["eclass"], ["e63"]]],
+  58:[["Mercedes-Benz GLA H247", ["gla"], ["glass", "glc", "gla45", "amg"], ["h247"]], ["Mercedes-Benz GLA", ["gla"], ["glass", "glc", "gla45"]]],
+  59:[["Mercedes-Benz GLC X254", ["glc"], ["glc63", "coupe", "amg"], ["x254"]], ["Mercedes-Benz GLC", ["glc"], ["glc63"]]],
+  60:[["Mercedes-Benz EQB", ["eqb"]]],
+  61:[["Audi Q3 F3", ["q3"], ["rsq3", "sq3", "sportback"], ["f3"]], ["Audi Q3", ["q3"], ["rsq3", "sq3"]]],
+  62:[["Volvo XC60", ["xc60"], ["recharge"]], ["Volvo XC60", ["xc60"]]],
+  63:[["Lexus RX 2023", ["lexusrx"], ["rx300", "rx200", "rx450", "f sport"], ["al30", "2023", "2024"]], ["Lexus RX", ["lexus", "rx"]]],
+  64:[["Toyota Alphard AH40", ["alphard"], [], ["ah40", "2023", "2024"]], ["Toyota Alphard", ["alphard"]]],
+  65:[["Mazda CX-5", ["cx5"], ["cx50", "cx-50"]]]
 };
 const WIKI_WORDS_BLOCK = /\b(interior|engine|dashboard|steering|seats?|wheels?|logo|emblem|badge|headlights?|taillights?|tail light|cockpit|console|trunk|boot|display|brochure|poster|diagram|drawing|police|taxi|ambulance|crash|accident|wreck|cutaway|chassis|undercarriage|gearbox|key|model car|toy|lego)\b/i;
 const fetchT = (url, ms = 6000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(url, {signal: c.signal}).finally(() => clearTimeout(t)); };
@@ -270,7 +298,21 @@ const detailDescriptions = {
   "48": "Suzuki Fronx adalah crossover bergaya coupe dengan desain modern dan fitur kenyamanan lengkap. Cocok untuk pengguna yang mencari tampilan berbeda dari SUV kompak biasa.",
   "49": "Mitsubishi Destinator adalah SUV tujuh penumpang terbaru dengan mesin turbo. Ditujukan bagi keluarga yang butuh ruang tiga baris dengan tampilan SUV modern.",
   "50": "Honda WR-V merupakan SUV kompak dengan mesin 1.5L i-VTEC dan transmisi CVT. Kabinnya lega untuk kelasnya dan cocok untuk penggunaan harian.",
-  "51": "Hyundai Stargazer adalah MPV tujuh penumpang dengan desain futuristis dan kabin lapang. Pilihan keluarga yang menginginkan tampilan modern."
+  "51": "Hyundai Stargazer adalah MPV tujuh penumpang dengan desain futuristis dan kabin lapang. Pilihan keluarga yang menginginkan tampilan modern.",
+  "52": "BMW 320i adalah sedan premium kelas kompak eksekutif dengan penggerak roda belakang. Mesin 2.0L turbo dan transmisi otomatis 8-percepatan memberi tenaga responsif, cocok untuk yang mencari sedan mewah yang tetap menyenangkan dikendarai.",
+  "53": "BMW X1 adalah SUV kompak premium dengan kabin lega dan teknologi modern. Mesin 1.5L turbo tiga silinder dengan transmisi DCT menjadikannya pilihan praktis untuk keluarga kecil yang menginginkan nuansa premium.",
+  "54": "BMW X5 adalah SUV mewah berukuran besar dengan mesin 3.0L enam silinder turbo dan penggerak xDrive. Kombinasi tenaga besar, kabin mewah, dan kenyamanan perjalanan jauh membuatnya cocok bagi pengguna yang mengutamakan prestise dan performa.",
+  "55": "BMW iX1 adalah SUV kompak listrik premium berbasis X1. Tenaga motor listrik yang langsung terasa dan kabin berteknologi tinggi cocok untuk pengguna perkotaan yang ingin beralih ke kendaraan listrik tanpa meninggalkan kemewahan.",
+  "56": "Mercedes-Benz C-Class adalah sedan mewah kelas menengah dengan interior digital modern. Mesin 1.5L turbo dengan bantuan mild hybrid dan transmisi 9-percepatan memberi perpaduan efisiensi dan kenyamanan, cocok untuk eksekutif dan penggunaan harian.",
+  "57": "Mercedes-Benz E-Class adalah sedan eksekutif dengan kabin luas dan fitur kenyamanan lengkap. Mesin 2.0L turbo mild hybrid dengan transmisi 9G-TRONIC cocok untuk perjalanan jauh yang nyaman maupun kebutuhan representatif.",
+  "58": "Mercedes-Benz GLA adalah SUV kompak premium dengan postur duduk lebih tinggi daripada hatchback. Mesin 1.3L turbo dan transmisi 7G-DCT membuatnya lincah di dalam kota, cocok sebagai pintu masuk ke dunia Mercedes-Benz.",
+  "59": "Mercedes-Benz GLC adalah SUV mewah kelas menengah dengan penggerak semua roda 4MATIC. Mesin 2.0L turbo mild hybrid bertenaga besar dan kabin digital menjadikannya pilihan seimbang antara kenyamanan keluarga dan prestise.",
+  "60": "Mercedes-Benz EQB adalah SUV listrik mewah dengan kabin lapang dan opsi tiga baris kursi pada varian tertentu. Cocok bagi keluarga yang ingin kendaraan listrik premium dengan kenyamanan khas Mercedes-Benz.",
+  "61": "Audi Q3 adalah SUV kompak premium dengan desain tegas dan kabin berkualitas tinggi. Mesin 1.4L TFSI dan transmisi S tronic memberi karakter berkendara halus, cocok untuk penggunaan harian di perkotaan.",
+  "62": "Volvo XC60 adalah SUV mewah menengah yang dikenal dengan fitur keselamatan dan desain Skandinavia yang bersih. Mesin 2.0L turbo dengan sistem mild hybrid dan penggerak semua roda cocok untuk keluarga yang mengutamakan rasa aman.",
+  "63": "Lexus RX 350h adalah SUV mewah berteknologi hybrid yang menonjolkan kabin senyap dan kenyamanan. Sistem hybrid dengan penggerak semua roda cocok untuk pengguna yang mengutamakan kemewahan, efisiensi, dan perjalanan nyaman.",
+  "64": "Toyota Alphard adalah MPV mewah dengan kabin luas ala lounge dan kursi baris kedua yang nyaman. Tersedia pilihan mesin bensin maupun hybrid, cocok untuk keluarga besar, tamu VIP, dan layanan antar-jemput eksekutif.",
+  "65": "Mazda CX-5 adalah SUV kompak dengan desain elegan dan kabin berkelas untuk segmennya. Mesin 2.5L SkyActiv-G dan transmisi otomatis 6-percepatan memberi pengendaraan halus dan responsif."
 };
 
 // Spesifikasi teknis per model. Angka dapat berbeda menurut tahun, trim, dan varian.
@@ -1531,7 +1573,21 @@ const vehicleSpecs = {
   "48": [["Mesin", "1.5L bensin"], ["Tenaga maksimum", "Sesuai varian"], ["Transmisi", "Manual / otomatis"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]],
   "49": [["Mesin", "1.5L turbo bensin"], ["Tenaga maksimum", "± 163 PS"], ["Transmisi", "CVT"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "7 penumpang"]],
   "50": [["Mesin", "1.5L i-VTEC"], ["Tenaga maksimum", "± 121 PS"], ["Transmisi", "CVT"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]],
-  "51": [["Mesin", "1.5L bensin"], ["Tenaga maksimum", "± 115 PS"], ["Transmisi", "IVT"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "7 penumpang"]]
+  "51": [["Mesin", "1.5L bensin"], ["Tenaga maksimum", "± 115 PS"], ["Transmisi", "IVT"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "7 penumpang"]],
+  "52": [["Mesin", "2.0L 4-silinder turbo (TwinPower Turbo)"], ["Tenaga maksimum", "± 184 PS"], ["Torsi maksimum", "± 300 Nm"], ["Transmisi", "8-percepatan Steptronic"], ["Penggerak", "Roda belakang (RWD)"], ["Kapasitas", "5 penumpang"]],
+  "53": [["Mesin", "1.5L 3-silinder turbo"], ["Tenaga maksimum", "± 136 PS"], ["Torsi maksimum", "± 230 Nm"], ["Transmisi", "7-percepatan DCT"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]],
+  "54": [["Mesin", "3.0L 6-silinder turbo"], ["Tenaga maksimum", "± 340 PS"], ["Torsi maksimum", "± 450 Nm"], ["Transmisi", "8-percepatan Steptronic"], ["Penggerak", "Semua roda (xDrive)"], ["Kapasitas", "5–7 penumpang (tergantung konfigurasi)"]],
+  "55": [["Motor listrik", "Dual motor (xDrive30)"], ["Tenaga maksimum", "± 313 PS (230 kW)"], ["Torsi maksimum", "± 494 Nm"], ["Baterai", "± 64,7 kWh (kapasitas bersih)"], ["Jarak tempuh", "± 410–440 km (WLTP)"], ["Penggerak", "Semua roda (AWD)"], ["Kapasitas", "5 penumpang"]],
+  "56": [["Mesin", "1.5L 4-silinder turbo, mild hybrid (EQ Boost)"], ["Tenaga maksimum", "± 204 PS"], ["Torsi maksimum", "± 300 Nm"], ["Transmisi", "9G-TRONIC (9-percepatan)"], ["Penggerak", "Roda belakang (RWD)"], ["Kapasitas", "5 penumpang"]],
+  "57": [["Mesin", "2.0L 4-silinder turbo, mild hybrid"], ["Tenaga maksimum", "± 204 PS"], ["Torsi maksimum", "± 320 Nm"], ["Transmisi", "9G-TRONIC (9-percepatan)"], ["Penggerak", "Roda belakang (RWD)"], ["Kapasitas", "5 penumpang"]],
+  "58": [["Mesin", "1.3L 4-silinder turbo"], ["Tenaga maksimum", "± 163 PS"], ["Torsi maksimum", "± 250 Nm"], ["Transmisi", "7G-DCT (7-percepatan)"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]],
+  "59": [["Mesin", "2.0L 4-silinder turbo, mild hybrid"], ["Tenaga maksimum", "± 258 PS"], ["Torsi maksimum", "± 400 Nm"], ["Transmisi", "9G-TRONIC (9-percepatan)"], ["Penggerak", "Semua roda (4MATIC)"], ["Kapasitas", "5 penumpang"]],
+  "60": [["Motor listrik", "Motor tunggal / dual (tergantung varian)"], ["Tenaga maksimum", "± 190 PS (EQB 250+)"], ["Torsi maksimum", "± 385 Nm"], ["Baterai", "± 66–70 kWh (tergantung varian)"], ["Jarak tempuh", "± 420–535 km (WLTP, tergantung varian)"], ["Kapasitas", "5–7 penumpang (tergantung konfigurasi)"]],
+  "61": [["Mesin", "1.4L 4-silinder TFSI turbo"], ["Tenaga maksimum", "± 150 PS"], ["Torsi maksimum", "± 250 Nm"], ["Transmisi", "7-percepatan S tronic"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]],
+  "62": [["Mesin", "2.0L 4-silinder turbo, mild hybrid (B5)"], ["Tenaga maksimum", "± 250 PS"], ["Torsi maksimum", "± 350 Nm"], ["Transmisi", "8-percepatan Geartronic"], ["Penggerak", "Semua roda (AWD)"], ["Kapasitas", "5 penumpang"]],
+  "63": [["Mesin", "2.5L bensin + motor listrik (hybrid)"], ["Tenaga maksimum", "± 245 hp (output sistem)"], ["Penggerak", "Semua roda (E-Four)"], ["Kapasitas", "5 penumpang"]],
+  "64": [["Mesin", "2.5L bensin / 2.5L hybrid (tergantung varian)"], ["Penggerak", "FWD / AWD pada hybrid (tergantung varian)"], ["Kapasitas", "7 penumpang"]],
+  "65": [["Mesin", "2.5L 4-silinder SkyActiv-G"], ["Tenaga maksimum", "± 188 PS"], ["Torsi maksimum", "± 252 Nm"], ["Transmisi", "6-percepatan otomatis"], ["Penggerak", "Roda depan (FWD)"], ["Kapasitas", "5 penumpang"]]
 };
 
 const grid = document.querySelector("#carGrid");
@@ -1895,7 +1951,7 @@ fillBrands();
 // ===== v14: status unit, booking, form layanan, data Google Sheet, link per mobil =====
 // Isi dengan link CSV Google Sheet yang sudah "Publish to web" (lihat README / data-unit-template.csv).
 // Kosongkan untuk memakai data bawaan.
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRRXRCQKA7RoKRrblcr2e63icY4jhDTTMiloyKUigXh-wUKguFSqcv7K4makTVScdNVxKg_mnphTSJN/pub?output=csv";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTvisrbseZM4DF_qLts_PhRpK152Pe9pHuy_mP7ObFks2-1JuvFOI7J23mcDIUFJJlVwlOAIZUD9nlK/pub?output=csv";
 const STATUS_LABEL = {ready:"READY", indent:"INDENT", sold:"TERJUAL", cari:"BISA DICARIKAN"};
 const STATUS_ALIAS = {tersedia:"ready", stok:"ready", stock:"ready", available:"ready", ada:"ready", siap:"ready", inden:"indent", preorder:"indent", po:"indent", terjual:"sold", habis:"sold", soldout:"sold", dicarikan:"cari", bisadicarikan:"cari"};
 const normStatus = v => { v = String(v || "").toLowerCase().replace(/[^a-z]/g, ""); return STATUS_LABEL[v] ? v : (STATUS_ALIAS[v] || "cari"); };
@@ -1918,6 +1974,30 @@ function parseCSV(text){
   if(cell || row.length){ row.push(cell); rows.push(row); }
   return rows.filter(r => r.some(c => c.trim()));
 }
+// --- v29: spesifikasi dari Google Sheet
+// Kolom sheet -> label baris di tabel spesifikasi. Kolom berawalan "spek_" (mis. spek_garansi) juga otomatis tampil.
+const SHEET_SPEC_COLS = {mesin:"Mesin", tenaga:"Tenaga maksimum", torsi:"Torsi maksimum", transmisi:"Transmisi", penggerak:"Penggerak", kapasitas:"Kapasitas", baterai:"Baterai", jarak_tempuh:"Jarak tempuh", pengisian:"Pengisian", motor_listrik:"Motor listrik", konsumsi_bbm:"Konsumsi BBM", dimensi:"Dimensi", fitur:"Fitur"};
+const FUEL_ALIAS = {solar:"diesel", dexlite:"diesel", ev:"listrik", electric:"listrik", bev:"listrik", phev:"hybrid", hev:"hybrid", pertalite:"bensin", pertamax:"bensin"};
+const normFuel = v => { const k = String(v || "").toLowerCase().replace(/[^a-z]/g, ""); return ["bensin","diesel","hybrid","listrik"].includes(k) ? k : (FUEL_ALIAS[k] || ""); };
+const escHTML = v => String(v).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+function applySheetSpecs(car, rec){
+  const fuel = normFuel(rec.bahan_bakar); if(fuel) car.type = fuel;
+  if(rec.kategori) car.category = rec.kategori.toUpperCase();
+  if(rec.kapasitas) car.seats = rec.kapasitas;
+  const entries = [];
+  Object.keys(rec).forEach(k => {
+    if(!rec[k]) return;
+    if(SHEET_SPEC_COLS[k]) entries.push([SHEET_SPEC_COLS[k], rec[k]]);
+    else if(k.indexOf("spek_") === 0 && k.length > 5) entries.push([k.slice(5).replace(/_/g, " ").replace(/^./, c => c.toUpperCase()), rec[k]]);
+  });
+  if(!entries.length) return;
+  const rows = vehicleSpecs[car.id] = (vehicleSpecs[car.id] || []).map(r => r.slice());
+  entries.forEach(([label, raw]) => {
+    const value = escHTML(raw).replace(/\s*[;|]\s*/g, ", ");
+    const hit = rows.find(r => r[0].toLowerCase() === label.toLowerCase());
+    if(hit) hit[1] = value; else rows.push([escHTML(label), value]);
+  });
+}
 async function loadSheet(){
   if(!SHEET_CSV_URL) return;
   try{
@@ -1930,7 +2010,7 @@ async function loadSheet(){
       let car = cars.find(c => c.id === Number(rec.id));
       if(!car){
         if(!rec.brand || !rec.name) return;
-        car = {id: Number(rec.id) || Math.max(...cars.map(c => c.id)) + 1, brand: rec.brand, name: rec.name, year: Number(rec.tahun) || new Date().getFullYear(), type: (rec.bahan_bakar || "bensin").toLowerCase(), category: rec.kategori || "MOBIL", engine:"", transmission:"", seats: rec.kapasitas || "5 penumpang", description: rec.catatan || "Unit tersedia, tanyakan detailnya via WhatsApp.", price:"Tanya harga", image:"", photos:[], status:"cari", kondisi:"", hot:false, rank:900 + cars.length};
+        car = {id: Number(rec.id) || Math.max(...cars.map(c => c.id)) + 1, brand: rec.brand, name: rec.name, year: Number(rec.tahun) || new Date().getFullYear(), type: normFuel(rec.bahan_bakar) || "bensin", category: rec.kategori || "MOBIL", engine:"", transmission:"", seats: rec.kapasitas || "5 penumpang", description: rec.catatan || "Unit tersedia, tanyakan detailnya via WhatsApp.", price:"Tanya harga", image:"", photos:[], status:"cari", kondisi:"", hot:false, rank:900 + cars.length};
         cars.push(car);
       }
       if(rec.status) car.status = normStatus(rec.status);
@@ -1940,6 +2020,7 @@ async function loadSheet(){
       if(rec.harga) car.price = fmtPrice(rec.harga);
       if(rec.catatan) car.catatan = rec.catatan;
       if(rec.tahun) car.year = Number(rec.tahun) || car.year;
+      applySheetSpecs(car, rec);
       const photos = [rec.foto1, rec.foto2, rec.foto3].filter(Boolean);
       if(photos.length){ car.photos = photos; car.image = photos[0]; delete imagePromises[car.id]; delete imagePromises[car.id + ":nd"]; }
     });

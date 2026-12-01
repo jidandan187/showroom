@@ -142,7 +142,7 @@ const imageHints = {
 const WIKI_WORDS_BLOCK = /\b(interior|engine|dashboard|steering|seats?|wheels?|logo|emblem|badge|headlights?|taillights?|tail light|cockpit|console|trunk|boot|display|brochure|poster|diagram|drawing|police|taxi|ambulance|crash|accident|wreck|cutaway|chassis|undercarriage|gearbox|key|model car|toy|lego)\b/i;
 const fetchT = (url, ms = 6000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(url, {signal: c.signal}).finally(() => clearTimeout(t)); };
 const compact = text => String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
-const IMG_CACHE = "thomy-img-v1:";
+const IMG_CACHE = "thomy-img-v2:";
 const imagePromises = {};
 
 function readCache(id){
@@ -190,6 +190,27 @@ async function searchWikipedia(title){
   const src = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || "";
   return src ? src.replace(/\/\d+px-/, "/900px-") : "";
 }
+// Pencarian foto otomatis untuk mobil tanpa petunjuk khusus (mis. mobil baru dari Google Sheet).
+const BODY_WORDS = /\b(hatchback|sedan|coupe|wagon|estate|sportback|suv|mpv|crossover|hybrid|phev|electric|facelift|turbo|diesel|bensin|manual|matic|20\d\d)\b/gi;
+function nameNoBrand(car){
+  const b = String(car.brand).replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const words = String(car.name).trim().split(/\s+/);
+  return compact(words[0]) === b ? words.slice(1).join(" ") || car.name : car.name;
+}
+function nameBase(car){
+  const n = nameNoBrand(car);
+  return n.replace(BODY_WORDS, " ").replace(/\s+/g, " ").trim() || n;
+}
+function autoHints(car){
+  const brand = car.brand, full = nameNoBrand(car), base = nameBase(car);
+  const mk = n => compact(n).length < 4 ? compact(brand + n) : compact(n);
+  const out = [[`${brand} ${full}`, [mk(full)]], [`${brand} ${base}`, [mk(base)]], [`${brand}${base}`, [mk(base)]]];
+  return out.filter((h, i) => out.findIndex(x => x[0] === h[0]) === i);
+}
+function wikiTitles(car){
+  const brand = car.brand, full = nameNoBrand(car), base = nameBase(car);
+  return [`${brand} ${full}`, `${brand} ${base}`, `${brand}${base}`].filter((t, i, a) => a.indexOf(t) === i);
+}
 function resolveCarImage(car, skipDirect){
   const key = car.id + (skipDirect ? ":nd" : "");
   if(imagePromises[key]) return imagePromises[key];
@@ -198,12 +219,15 @@ function resolveCarImage(car, skipDirect){
     const cached = skipDirect ? null : readCache(car.id);
     if(cached) return cached.url;
     let found = "";
-    for(const [query, must = [], not = [], prefer = []] of (imageHints[car.id] || [[`${car.brand} ${car.name}`, [compact(car.name)]]])){
+    for(const [query, must = [], not = [], prefer = []] of (imageHints[car.id] || autoHints(car))){
       try{ found = await searchCommons(query, must, not, prefer); }catch(e){}
       if(found) break;
     }
     if(!found){
-      try{ found = await searchWikipedia(`${car.brand} ${car.name}`); }catch(e){}
+      for(const title of wikiTitles(car)){
+        try{ found = await searchWikipedia(title); }catch(e){}
+        if(found) break;
+      }
     }
     writeCache(car.id, found);
     return found;
@@ -1610,7 +1634,7 @@ function whatsappLink(car){
 function photoPlaceholder(car){
   return `<div class="photo-placeholder"><span>${car.brand.toUpperCase()}</span><strong>${car.name}</strong><small>FOTO MODEL MENYUSUL</small></div>`;
 }
-const filters = {brand:"all", body:"all", seats:"all", status:"all", cond:"all", sort:"rank"};
+const filters = {brand:"all", body:"all", seats:"all", status:"all", cond:"all", price:"all", sort:"rank"};
 const brandSelect = document.querySelector("#brandSelect");
 const bodySelect = document.querySelector("#bodySelect");
 const seatSelect = document.querySelector("#seatSelect");
@@ -1622,6 +1646,7 @@ let compareList = [];
 let currentUser = null;
 let pendingFavoriteId = null;
 let openFavAfterLogin = false;
+let welcomeMode = null, welcomeName = "";
 let authMode = "login";
 const authDialog = document.querySelector("#authDialog");
 const authForm = document.querySelector("#authForm");
@@ -1639,6 +1664,7 @@ function setAuthMode(mode){
   document.querySelector("#authTitle").innerHTML = mode === "register" ? 'Buat akun<br><span>Thomy-mu.</span>' : 'Simpan mobil<br><span>impianmu.</span>';
   document.querySelector("#authSubmit").textContent = mode === "register" ? "BUAT AKUN" : "LOGIN";
   document.querySelector("#authPassword").autocomplete = mode === "register" ? "new-password" : "current-password";
+  const fp = document.querySelector("#forgotPassword"); if(fp) fp.hidden = mode === "register";
   setAuthMessage("");
 }
 function openAuth(mode="login", favoriteId=null){
@@ -1683,7 +1709,7 @@ function authErrorMessage(error){
 if(authReady()){
   window.thomyAuth.onAuthStateChanged(async user => {
     currentUser = user || null;
-    if(user){ await loadCloudFavorites(); updateAccountUI(); authDialog.close();
+    if(user){ await loadCloudFavorites(); updateAccountUI(); authDialog.close(); if(welcomeMode) showWelcome(user);
       if(pendingFavoriteId !== null){ const id=pendingFavoriteId; pendingFavoriteId=null; await toggleFav(id); }
       else if(openFavAfterLogin){ openFavAfterLogin=false; openFavorites(); }
     }else{ favorites=[]; syncStates(); updateAccountUI(); }
@@ -1697,6 +1723,7 @@ authForm.addEventListener("submit",async e=>{
   e.preventDefault(); if(!authReady()){setAuthMessage("Firebase belum dikonfigurasi. Isi firebase-config.js terlebih dahulu.");return;}
   const email=document.querySelector("#authEmail").value.trim(); const password=document.querySelector("#authPassword").value;
   const submit=document.querySelector("#authSubmit"); submit.disabled=true; setAuthMessage("Memproses...",false);
+  welcomeMode = authMode; welcomeName = document.querySelector("#authName").value.trim();
   try{
     if(authMode==="register"){
       const cred=await window.thomyAuth.createUserWithEmailAndPassword(email,password);
@@ -1704,9 +1731,9 @@ authForm.addEventListener("submit",async e=>{
       if(name) await cred.user.updateProfile({displayName:name});
       await window.thomyDb.collection("users").doc(cred.user.uid).set({email,displayName:name,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }else await window.thomyAuth.signInWithEmailAndPassword(email,password);
-  }catch(err){setAuthMessage(authErrorMessage(err));}finally{submit.disabled=false;}
+  }catch(err){welcomeMode=null; setAuthMessage(authErrorMessage(err)); shakeAuth();}finally{submit.disabled=false;}
 });
-document.querySelector("#logoutButton").addEventListener("click",async()=>{if(authReady()) await window.thomyAuth.signOut(); authDialog.close();});
+document.querySelector("#logoutButton").addEventListener("click",async()=>{authDialog.close(); showSplash({kind:"bye", title:"Sampai jumpa!", text:"Kamu sudah keluar. Wishlist-mu tetap aman tersimpan di akunmu."}); if(authReady()) await window.thomyAuth.signOut();});
 
 function bodyOf(car){
   const c = car.category.toUpperCase();
@@ -1718,7 +1745,7 @@ function bodyOf(car){
 }
 function maxSeats(car){ const n = (car.seats.match(/\d+/g) || []).map(Number); return n.length ? Math.max(...n) : 0; }
 function isFiltered(){
-  return searchInput.value.trim() || activeFilter !== "all" || filters.brand !== "all" || filters.body !== "all" || filters.seats !== "all" || filters.status !== "all" || filters.cond !== "all";
+  return searchInput.value.trim() || activeFilter !== "all" || filters.brand !== "all" || filters.body !== "all" || filters.seats !== "all" || filters.status !== "all" || filters.cond !== "all" || filters.price !== "all";
 }
 function fillBrands(){
   setTimeout(renderBrandChips, 0);
@@ -1737,13 +1764,16 @@ function renderCars(){
     const matchesSeats = filters.seats === "all" || (filters.seats === "small" ? seatMax <= 5 : seatMax >= 6);
     const matchesStatus = filters.status === "all" || car.status === filters.status;
     const matchesCond = filters.cond === "all" || car.kondisi === filters.cond;
-    return matchesType && matchesQuery && matchesBrand && matchesBody && matchesSeats && matchesStatus && matchesCond;
+    const matchesPrice = priceMatch(car, filters.price);
+    return matchesType && matchesQuery && matchesBrand && matchesBody && matchesSeats && matchesStatus && matchesCond && matchesPrice;
   });
   const sorters = {
     rank:(x,y) => x.rank - y.rank,
     new:(x,y) => y.year - x.year || x.rank - y.rank,
     name:(x,y) => x.name.localeCompare(y.name),
-    brand:(x,y) => x.brand.localeCompare(y.brand) || x.name.localeCompare(y.name)
+    brand:(x,y) => x.brand.localeCompare(y.brand) || x.name.localeCompare(y.name),
+    priceUp:(x,y) => (priceValue(x) || 1e15) - (priceValue(y) || 1e15) || x.rank - y.rank,
+    priceDown:(x,y) => (priceValue(y) || -1) - (priceValue(x) || -1) || x.rank - y.rank
   };
   filtered.sort(sorters[filters.sort]);
   const isMobile = window.matchMedia("(max-width: 650px)").matches;
@@ -1757,7 +1787,7 @@ function renderCars(){
       <div class="car-image">
         <div class="photo-placeholder"><span>${car.brand.toUpperCase()}</span><strong>${car.name}</strong><small>MEMUAT FOTO…</small></div>
         <img class="car-photo" data-car="${car.id}" alt="${car.brand} ${car.name}" hidden>
-        <button class="fav-btn" data-fav="${car.id}" aria-label="Simpan ke favorit" aria-pressed="false">♡</button><button class="compare-btn" data-compare="${car.id}" aria-label="Bandingkan mobil" title="Bandingkan">⇄</button><span class="car-type">${car.type.toUpperCase()}</span>${car.hot ? '<span class="car-hot">TERLARIS 2026</span>' : ''}<span class="car-number">TS—${String(car.id).padStart(3,"0")}</span>
+        <button class="fav-btn" data-fav="${car.id}" aria-label="Simpan ke favorit" aria-pressed="false">♡</button><button class="compare-btn" data-compare="${car.id}" aria-label="Bandingkan mobil" title="Bandingkan">⇄</button><span class="car-type">${car.type.toUpperCase()}</span>${car.hot ? '<span class="car-hot">TERLARIS 2026</span>' : ''}${car.label ? '<span class="car-new">' + escText(String(car.label).toUpperCase()) + '</span>' : ''}<span class="car-number">TS—${String(car.id).padStart(3,"0")}</span>
       </div>
       <div class="car-info">
         <div class="car-meta"><span>${car.brand.toUpperCase()}</span><span>${car.year} / ${car.category}</span></div>
@@ -1800,6 +1830,7 @@ function openDetail(id){
           <li><span>Harga</span><b>${car.price === "Tanya harga" ? "Via WhatsApp" : car.price}</b></li>
         </ul>
         <p class="spec-disclaimer">Catatan: spesifikasi merupakan referensi varian/pasar Indonesia dan dapat berbeda menurut tahun produksi, tipe, serta konfigurasi. Konfirmasi spesifikasi unit aktual kepada showroom sebelum transaksi.</p>
+        <div class="calc" id="calcBox"></div>
         <a class="button button-orange detail-wa" href="${whatsappLink(car)}" target="_blank" rel="noopener">TANYA VIA WHATSAPP ↗</a>
         <div class="detail-actions"><button class="mini-btn" type="button" data-book="${car.id}">BOOKING JADWAL</button><button class="mini-btn" type="button" data-share="${car.id}">BAGIKAN ↗</button></div>
       </div>
@@ -1808,6 +1839,7 @@ function openDetail(id){
     dialogContent.querySelector(".dialog-photo").insertAdjacentHTML("beforeend", `<div class="gallery-thumbs">${car.photos.map(u => `<button type="button" data-photo="${u}"><img src="${u}" alt=""></button>`).join("")}</div>`);
   }
   hydratePhotos(dialogContent);
+  if(window.renderInstallment) renderInstallment(car);
   history.replaceState(null, "", "#mobil-" + car.id);
   dialog.showModal();
 }
@@ -1866,7 +1898,7 @@ function syncStates(){
     btn.textContent = on ? "✓" : "⇄"; btn.classList.toggle("on", on);
   });
   favCount.textContent = favorites.length;
-  document.querySelectorAll("[data-fav-count]").forEach(el => { el.textContent = favorites.length; if(el.classList.contains("badge")) el.hidden = favorites.length === 0; });
+  document.querySelectorAll("[data-fav-count]").forEach(el => { const old = el.textContent; el.textContent = favorites.length; if(el.classList.contains("badge")) el.hidden = favorites.length === 0; if(old !== String(favorites.length)){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } });
   compareBar.hidden = compareList.length === 0;
   document.querySelector("#compareText").textContent = `${compareList.length}/3 MOBIL`;
 }
@@ -1898,10 +1930,11 @@ grid.addEventListener("click", event => {
   const fav = event.target.closest("[data-fav]"); if(fav) { toggleFav(fav.dataset.fav); return; }
   const cmp = event.target.closest("[data-compare]"); if(cmp) toggleCompare(cmp.dataset.compare);
 });
-[[brandSelect,"brand"],[bodySelect,"body"],[seatSelect,"seats"],[sortSelect,"sort"]].forEach(([el,key]) => el.addEventListener("change", () => { filters[key] = el.value; showAllCars = false; renderCars(); }));
+const priceSelect = document.querySelector("#priceSelect");
+[[brandSelect,"brand"],[bodySelect,"body"],[seatSelect,"seats"],[priceSelect,"price"],[sortSelect,"sort"]].forEach(([el,key]) => el.addEventListener("change", () => { filters[key] = el.value; showAllCars = false; renderCars(); }));
 document.querySelector("#resetFilters").addEventListener("click", () => {
-  Object.assign(filters, {brand:"all", body:"all", seats:"all", sort:"rank"});
-  brandSelect.value = bodySelect.value = seatSelect.value = "all"; sortSelect.value = "rank";
+  Object.assign(filters, {brand:"all", body:"all", seats:"all", price:"all", sort:"rank"});
+  brandSelect.value = bodySelect.value = seatSelect.value = priceSelect.value = "all"; sortSelect.value = "rank";
   searchInput.value = ""; activeFilter = "all"; showAllCars = false;
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
   renderCars();
@@ -1951,12 +1984,44 @@ fillBrands();
 // ===== v14: status unit, booking, form layanan, data Google Sheet, link per mobil =====
 // Isi dengan link CSV Google Sheet yang sudah "Publish to web" (lihat README / data-unit-template.csv).
 // Kosongkan untuk memakai data bawaan.
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRRXRCQKA7RoKRrblcr2e63icY4jhDTTMiloyKUigXh-wUKguFSqcv7K4makTVScdNVxKg_mnphTSJN/pub?output=csv";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTvisrbseZM4DF_qLts_PhRpK152Pe9pHuy_mP7ObFks2-1JuvFOI7J23mcDIUFJJlVwlOAIZUD9nlK/pub?output=csv";
 const STATUS_LABEL = {ready:"READY", indent:"INDENT", sold:"TERJUAL", cari:"BISA DICARIKAN"};
 const STATUS_ALIAS = {tersedia:"ready", stok:"ready", stock:"ready", available:"ready", ada:"ready", siap:"ready", inden:"indent", preorder:"indent", po:"indent", terjual:"sold", habis:"sold", soldout:"sold", dicarikan:"cari", bisadicarikan:"cari"};
 const normStatus = v => { v = String(v || "").toLowerCase().replace(/[^a-z]/g, ""); return STATUS_LABEL[v] ? v : (STATUS_ALIAS[v] || "cari"); };
 const fmtPrice = v => /^\d/.test(v) ? "Rp " + v : v;                 // "250 juta" -> "Rp 250 juta"
 const fmtKm = v => /^[\d.,\s]+$/.test(v) ? v.trim() + " km" : v;      // "90.000" -> "90.000 km"
+function escText(v){ return String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// Ubah teks harga ("450 juta", "Rp 850.000.000", "1,2 miliar") menjadi angka rupiah. 0 = tidak diketahui.
+function parsePriceIDR(v){
+  if(v == null) return 0;
+  const s = String(v).toLowerCase().replace(/rp\.?/g, "").replace(/\s+/g, " ").trim();
+  if(!s || /tanya/.test(s)) return 0;
+  const found = s.match(/[\d.,]+/); if(!found) return 0;
+  let t = found[0].replace(/[.,]+$/, "");
+  const mult = /miliar|milyar|\bm\b/.test(s) ? 1e9 : /juta|jt\b/.test(s) ? 1e6 : /ribu|\brb\b/.test(s) ? 1e3 : 1;
+  if(mult === 1) return Number(t.replace(/[.,]/g, "")) || 0;
+  if(/,/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+  else if((t.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(t)) t = t.replace(/\./g, "");
+  return Math.round(parseFloat(t) * mult) || 0;
+}
+function priceValue(car){ return parsePriceIDR(car.price); }
+function priceMatch(car, f){
+  if(f === "all") return true;
+  const v = priceValue(car); if(!v) return false;
+  if(f === "lt200") return v < 200e6;
+  if(f === "200-400") return v >= 200e6 && v < 400e6;
+  if(f === "400-700") return v >= 400e6 && v < 700e6;
+  if(f === "gt700") return v >= 700e6;
+  return true;
+}
+// Ubah link Google Drive / Dropbox menjadi link gambar langsung.
+function driveDirect(u){
+  u = String(u || "").trim();
+  const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
+  if(m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1600";
+  if(/dropbox\.com/.test(u)) return u.replace("www.dropbox.com", "dl.dropboxusercontent.com").replace(/[?&]dl=0/, "");
+  return u;
+}
 cars.forEach(car => { car.status = normStatus(car.status); car.kondisi = car.kondisi || ""; car.photos = car.photos || []; });
 function chipsHTML(car){
   return `<div class="car-chips"><span class="chip chip-${car.status}">${STATUS_LABEL[car.status]}</span>${car.kondisi ? `<span class="chip">${car.kondisi.toUpperCase()}</span>` : ""}${car.warna ? `<span class="chip">${car.warna.toUpperCase()}</span>` : ""}${car.km ? `<span class="chip">${car.km.toUpperCase()}</span>` : ""}</div>`;
@@ -1998,6 +2063,7 @@ function applySheetSpecs(car, rec){
     if(hit) hit[1] = value; else rows.push([escHTML(label), value]);
   });
 }
+let readyRank = 0;
 async function loadSheet(){
   if(!SHEET_CSV_URL) return;
   try{
@@ -2010,7 +2076,7 @@ async function loadSheet(){
       let car = cars.find(c => c.id === Number(rec.id));
       if(!car){
         if(!rec.brand || !rec.name) return;
-        car = {id: Number(rec.id) || Math.max(...cars.map(c => c.id)) + 1, brand: rec.brand, name: rec.name, year: Number(rec.tahun) || new Date().getFullYear(), type: normFuel(rec.bahan_bakar) || "bensin", category: rec.kategori || "MOBIL", engine:"", transmission:"", seats: rec.kapasitas || "5 penumpang", description: rec.catatan || "Unit tersedia, tanyakan detailnya via WhatsApp.", price:"Tanya harga", image:"", photos:[], status:"cari", kondisi:"", hot:false, rank:900 + cars.length};
+        car = {id: Number(rec.id) || Math.max(...cars.map(c => c.id)) + 1, brand: (cars.find(c => c.brand.toLowerCase() === rec.brand.toLowerCase()) || {brand: rec.brand}).brand, name: rec.name, year: Number(rec.tahun) || new Date().getFullYear(), type: normFuel(rec.bahan_bakar) || "bensin", category: rec.kategori || "MOBIL", engine:"", transmission:"", seats: rec.kapasitas || "5 penumpang", description: rec.catatan || "Unit tersedia, tanyakan detailnya via WhatsApp.", price:"Tanya harga", image:"", photos:[], status:"cari", kondisi:"", hot:false, rank:900 + cars.length};
         cars.push(car);
       }
       if(rec.status) car.status = normStatus(rec.status);
@@ -2021,7 +2087,9 @@ async function loadSheet(){
       if(rec.catatan) car.catatan = rec.catatan;
       if(rec.tahun) car.year = Number(rec.tahun) || car.year;
       applySheetSpecs(car, rec);
-      const photos = [rec.foto1, rec.foto2, rec.foto3].filter(Boolean);
+      if(rec.status && normStatus(rec.status) === "ready") car.rank = -100 + readyRank++;   // unit READY dari sheet tampil paling depan
+      if(rec.label) car.label = rec.label;
+      const photos = [rec.foto1, rec.foto2, rec.foto3].filter(Boolean).map(driveDirect);
       if(photos.length){ car.photos = photos; car.image = photos[0]; delete imagePromises[car.id]; delete imagePromises[car.id + ":nd"]; }
     });
     fillBrands(); fillBookCars(); renderCars();
@@ -2099,7 +2167,13 @@ loadSheet();
 const SITE_CONFIG = {
   instagram: "",   // contoh: "https://instagram.com/namaakun"
   tiktok: "",      // contoh: "https://www.tiktok.com/@namaakun"
-  jamBalas: ""     // contoh: "Balas setiap hari 08.00–20.00 WIB"
+  jamBalas: "",    // contoh: "Balas setiap hari 08.00–20.00 WIB"
+  alamat: "",      // contoh: "Jl. Contoh No. 1, Jakarta"  (kosong = blok lokasi tidak tampil)
+  jamBuka: "",     // contoh: "Senin–Sabtu 09.00–18.00 WIB"
+  mapsUrl: "",     // link Google Maps lokasi showroom
+  gaId: "",        // contoh: "G-XXXXXXXXXX" (Google Analytics 4); kosong = tidak melacak
+  bungaFlat: 5,    // bunga flat per tahun (%) default di simulasi cicilan
+  testimoni: []    // contoh: [{nama:"Budi", mobil:"Toyota Avanza", teks:"Prosesnya cepat dan jelas."}]
 };
 (function renderExtras(){
   const box = document.querySelector(".contact-wa-card");
@@ -2182,7 +2256,7 @@ function renderBrandChips(){
 }
 function updateFilterUI(){
   document.querySelectorAll(".brand-chip").forEach(ch => ch.classList.toggle("active", ch.dataset.brand === filters.brand));
-  const n = ["body", "seats", "status", "cond"].filter(k => filters[k] !== "all").length + (filters.sort !== "rank" ? 1 : 0);
+  const n = ["body", "seats", "status", "cond", "price"].filter(k => filters[k] !== "all").length + (filters.sort !== "rank" ? 1 : 0);
   const badge = document.querySelector("#filterBadge");
   if(badge){ badge.textContent = n; badge.hidden = n === 0; }
 }
@@ -2196,3 +2270,86 @@ document.querySelector("#filterToggle").addEventListener("click", event => {
 });
 document.querySelectorAll("[data-find]").forEach(a => a.addEventListener("click", () => showTab("find")));
 renderBrandChips();
+
+
+// ===== v33: animasi login/daftar, logout, dan scroll =====
+const REDUCE_MOTION = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function showSplash({kind, title, text, confetti}){
+  document.querySelectorAll(".splash").forEach(n => n.remove());
+  const el = document.createElement("div");
+  el.className = "splash splash-" + kind;
+  el.setAttribute("role", "status");
+  const icon = kind === "bye"
+    ? '<div class="splash-icon splash-wave" aria-hidden="true">\u{1F44B}</div>'
+    : '<svg class="splash-icon splash-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="splash-circle" cx="26" cy="26" r="23"/><path class="splash-tick" d="M14 27l8 8 16-17"/></svg>';
+  el.innerHTML = '<div class="splash-card">' + icon + '<h3></h3><p></p><small>Ketuk di mana saja untuk menutup</small></div>';
+  el.querySelector("h3").textContent = title;
+  el.querySelector("p").textContent = text;
+  if(confetti && !REDUCE_MOTION){
+    const wrap = document.createElement("div");
+    wrap.className = "confetti";
+    const colors = ["#f36b0a", "#171717", "#ffb36b", "#2e9b57", "#ffd23f"];
+    for(let i = 0; i < 30; i++){
+      const p = document.createElement("i");
+      p.style.setProperty("--x", (Math.random() * 340 - 170).toFixed(0) + "px");
+      p.style.setProperty("--y", (-(Math.random() * 200 + 90)).toFixed(0) + "px");
+      p.style.setProperty("--r", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      p.style.setProperty("--d", (Math.random() * 180).toFixed(0) + "ms");
+      p.style.background = colors[i % colors.length];
+      wrap.appendChild(p);
+    }
+    el.appendChild(wrap);
+  }
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  let closed = false;
+  const close = () => { if(closed) return; closed = true; el.classList.remove("show"); setTimeout(() => el.remove(), 380); };
+  el.addEventListener("click", close);
+  setTimeout(close, kind === "bye" ? 2000 : 2600);
+}
+function showWelcome(user){
+  const register = welcomeMode === "register";
+  const name = welcomeName || user.displayName || String(user.email || "").split("@")[0] || "Sobat Thomy";
+  welcomeMode = null; welcomeName = "";
+  showSplash({
+    kind: "ok", confetti: register,
+    title: register ? "Akun berhasil dibuat!" : "Berhasil login!",
+    text: register ? "Selamat datang, " + name + ". Yuk simpan mobil impianmu." : "Halo, " + name + ". Wishlist-mu sudah dimuat."
+  });
+}
+function shakeAuth(){
+  const box = authDialog.querySelector(".auth-inner") || authDialog;
+  box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+}
+
+// Animasi muncul saat scroll
+(function(){
+  if(REDUCE_MOTION || !("IntersectionObserver" in window)) return;
+  const SEL = ".section-heading, .compact-section-heading, .hero-copy > *, .hero-visual, .car-card, .news-card, .ev-feature-copy, .ev-feature-side, .contact-info-card, .contact-action-panel, .faq-list > *, .steps > *, .svc-form, .find-banner";
+  const io = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => (a.target.compareDocumentPosition(b.target) & 4) ? -1 : 1);
+    visible.forEach((e, i) => {
+      e.target.style.setProperty("--d", Math.min(i * 70, 420) + "ms");
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    });
+  }, {threshold: 0.12, rootMargin: "0px 0px -6% 0px"});
+  function scan(){
+    document.querySelectorAll(SEL).forEach(el => {
+      if(el.dataset.rv) return;
+      el.dataset.rv = "1"; el.classList.add("reveal"); io.observe(el);
+    });
+  }
+  let queued = false;
+  new MutationObserver(() => { if(queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); })
+    .observe(document.body, {childList: true, subtree: true});
+  scan();
+})();
+// Bayangan header saat halaman digulir
+(function(){
+  const header = document.querySelector(".site-header");
+  if(!header) return;
+  const on = () => header.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", on, {passive: true}); on();
+})();

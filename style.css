@@ -857,3 +857,74 @@ html,body{max-width:100%;overflow-x:clip}
 @media(min-width:701px){.fav-cta{padding:10px 14px}.toast{bottom:40px}}
 .spec-list li{gap:16px}
 .spec-list li b{text-align:right}
+
+
+/* v33: animasi */
+.reveal{opacity:0}
+.reveal.in{opacity:1;animation:revealUp .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes revealUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.site-header{transition:box-shadow .25s ease}
+.site-header.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.09)}
+.badge.pop,.nav-badge.pop{animation:badgePop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes badgePop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.nav-badge.pop{transform-origin:center}
+
+.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(17,17,17,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;transition:opacity .3s ease;cursor:pointer}
+.splash.show{opacity:1}
+.splash-card{position:relative;width:min(320px,calc(100vw - 48px));padding:34px 24px 22px;border:2px solid #171717;border-radius:22px;background:#fff;box-shadow:6px 6px 0 #171717;text-align:center;transform:translateY(24px) scale(.92);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.splash.show .splash-card{transform:none}
+.splash-card h3{margin:14px 0 6px;font-size:24px;letter-spacing:-.04em;color:#171717}
+.splash-card p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#5f5b53}
+.splash-card small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#a6a199}
+.splash-icon{width:76px;height:76px;margin:0 auto;display:block}
+.splash-check{overflow:visible}
+.splash-circle{fill:#f36b0a;stroke:none;transform-origin:center;transform:scale(0);animation:ckPop .5s cubic-bezier(.3,1.5,.5,1) .15s forwards}
+.splash-tick{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:ckDraw .45s ease .55s forwards}
+@keyframes ckPop{to{transform:scale(1)}}
+@keyframes ckDraw{to{stroke-dashoffset:0}}
+.splash-wave{font-size:58px;line-height:76px;transform-origin:70% 70%;animation:waveHand 1.3s ease .3s both}
+@keyframes waveHand{0%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(16deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(12deg)}100%{transform:rotate(0)}}
+.confetti{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.confetti i{position:absolute;left:0;top:0;width:8px;height:12px;border-radius:2px;opacity:0;animation:confettiBurst 1.4s cubic-bezier(.2,.7,.3,1) var(--d,0ms) forwards}
+@keyframes confettiBurst{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 260px)) rotate(var(--r))}}
+.auth-inner.shake{animation:authShake .4s ease}
+@keyframes authShake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.auth-dialog[open]{animation:dialogIn .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes dialogIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1}.reveal.in{animation:none}
+  .splash,.splash-card{transition:none}
+  .splash-circle{transform:none;animation:none}.splash-tick{stroke-dashoffset:0;animation:none}.splash-wave{animation:none}
+  .auth-dialog[open],.auth-inner.shake,.badge.pop,.nav-badge.pop{animation:none}
+}
+
+/* v34: simulasi cicilan, lupa password, label unit, info lokasi, testimoni */
+.forgot-link{display:block;margin:10px auto 0;border:0;background:none;color:#e65f08;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
+.forgot-link[hidden]{display:none}
+.car-new{position:absolute;left:12px;bottom:10px;padding:5px 8px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;z-index:1}
+.car-hot + .car-new{bottom:42px}
+.calc{margin:18px 0 14px;padding:16px;border:2px solid var(--ink);background:#faf8f1;display:grid;gap:12px}
+.calc-head{display:flex;flex-direction:column;gap:2px}
+.calc-head b{font-size:11px;letter-spacing:.14em}
+.calc-head small{font-size:11px;color:#8a857b}
+.calc-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#5f5b53;min-width:0}
+.calc-field b{color:#e65f08;font-weight:800}
+.calc-field input[type=text],.calc-field input:not([type]),.calc-field select,.calc-field input[inputmode]{border:1.5px solid var(--ink);background:#fff;padding:11px 10px;font:600 14px var(--body);color:var(--ink);border-radius:0;width:100%;min-width:0}
+.calc-field input[type=range]{width:100%;accent-color:#f36b0a}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc-result{display:flex;flex-direction:column;gap:3px;padding:12px;background:#171717;color:#fff}
+.calc-result small{font-size:10px;letter-spacing:.12em;color:#bdb8ae;text-transform:uppercase}
+.calc-result strong{font-size:24px;letter-spacing:-.03em;color:#ff8a3d}
+.calc-result span{font-size:12px;color:#d9d4c9}
+.calc-wa{justify-content:center;text-align:center}
+.calc-note{margin:0;font-size:10.5px;line-height:1.5;color:#8a857b}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.info-card{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:20px;border:2px solid var(--ink);background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.info-card small{font-size:10px;font-weight:800;letter-spacing:.14em;color:#8a857b}
+.info-card b{font-size:17px;line-height:1.4;letter-spacing:-.01em}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.testi-card{margin:0;padding:20px;border:2px solid var(--ink);background:#faf8f1}
+.testi-card blockquote{margin:0 0 14px;font-size:15px;line-height:1.55}
+.testi-card figcaption{font-size:12px;color:#5f5b53}
+.testi-card figcaption b{color:var(--ink)}
+.info-showroom,.testi{padding-top:40px;padding-bottom:20px}

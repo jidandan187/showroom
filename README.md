@@ -102,3 +102,49 @@ v13: Panel filter (merek, tipe bodi, kapasitas, bahan bakar), urutan (terlaris/t
 - Kolom `status` di sheet kini menerima sinonim: tersedia/stok/siap → Ready, inden/PO → Indent, terjual/habis → Terjual. Nilai yang tidak dikenali tetap menjadi "Bisa dicarikan".
 - Kolom `harga` yang diawali angka otomatis diberi awalan "Rp", dan `km` yang hanya berisi angka diberi akhiran "km".
 - update-news.yml: bila RSS tidak menyertakan gambar, gambar diambil dari halaman artikel (og:image), sehingga semua kartu berita punya gambar.
+
+## v30 — Mobil premium & spesifikasi dari Google Sheet
+- Katalog bertambah 14 model premium (id 52–65): BMW 320i, X1, X5, iX1; Mercedes-Benz C-Class, E-Class, GLA, GLC, EQB; Audi Q3; Volvo XC60; Lexus RX 350h; Toyota Alphard; Mazda CX-5. Spesifikasi adalah referensi varian/pasar Indonesia (tanda ± = perkiraan); konfirmasi tipe unit aktual sebelum transaksi.
+- Spesifikasi lengkap bisa diisi dari Google Sheet. Kolom yang dikenali: `bahan_bakar, kategori, kapasitas, mesin, tenaga, torsi, transmisi, penggerak, konsumsi_bbm, baterai, jarak_tempuh, pengisian, motor_listrik, dimensi, fitur`. Kolom berawalan `spek_` (mis. `spek_garansi`) otomatis menjadi baris tambahan di tabel spesifikasi.
+- Nilai di sheet menimpa data bawaan; pisahkan beberapa item dengan `;` (mis. `ABS; 6 airbag; Kamera 360`). Mobil baru: isi `id` baru + `brand` + `name`.
+- Perubahan di sheet butuh beberapa menit untuk muncul karena Google menyimpan salinan sementara.
+
+## v31
+- Unit dari sheet dengan status `ready` kini tampil paling depan di katalog.
+- Nama merek dari sheet dicocokkan tanpa membedakan huruf besar/kecil (mis. `Bmw` otomatis menjadi `BMW`).
+- Catatan id: id 1–65 dipakai katalog bawaan. Untuk mobil baru dari sheet, kosongkan kolom `id` (otomatis jadi 66, 67, ...) atau mulai dari 66.
+
+## v32
+- Pencarian foto otomatis untuk mobil baru dari sheet lebih cerdas: mencoba nama lengkap, lalu nama tanpa kata bodi (hatchback/sedan/coupe/…), lalu nama merek+model digabung (mis. "Mazda3"). Cache foto direset (v2) agar hasil gagal lama tidak dipakai lagi.
+- Tetap disarankan mengisi `foto1` di sheet untuk unit yang benar-benar dijual.
+
+## v33 — Animasi
+- Login/daftar berhasil: layar sambutan dengan centang animasi (daftar akun ditambah confetti).
+- Logout: layar "Sampai jumpa!" dengan animasi lambaian tangan.
+- Login gagal: kotak login bergetar. Badge favorit "membal" saat jumlahnya berubah.
+- Scroll: judul, kartu mobil, berita, dan seksi lain muncul bertahap saat digulir; header mendapat bayangan saat halaman digulir.
+- Semua animasi otomatis nonaktif untuk pengguna dengan pengaturan "kurangi gerakan" (reduced motion).
+
+
+## v34 — Fitur baru
+**Simulasi cicilan** — di halaman detail mobil: harga (terisi otomatis jika ada di sheet), DP, tenor, bunga flat; hasil dikirim ke WhatsApp. Bunga default diatur di `SITE_CONFIG.bungaFlat` (script.js).
+
+**Lupa password** — tautan di form login; mengirim email reset lewat Firebase. Template email bisa diubah di Firebase Console → Authentication → Templates.
+
+**Filter & urut harga** — filter rentang harga dan urut harga terendah/tertinggi. Hanya unit yang kolom `harga`-nya terisi di sheet yang ikut terfilter harga.
+
+**Label unit** — kolom `label` di sheet (mis. `baru masuk`, `promo`) tampil sebagai pita di kartu. Status `sold` (terjual) sudah didukung sebelumnya.
+
+**Foto dari Google Drive / Dropbox** — kolom `foto1..3` menerima link Drive (`drive.google.com/file/d/ID/view`) atau Dropbox. File Drive harus dibagikan "Siapa saja yang memiliki link". Catatan: Google dapat membatasi hotlink jika trafik besar; untuk hasil paling stabil, unggah foto ke folder `assets/cars/` di repo.
+
+**Lokasi, jam buka, testimoni** — isi `alamat`, `jamBuka`, `mapsUrl`, dan `testimoni` di `SITE_CONFIG` (script.js). Jika kosong, blok tidak ditampilkan. Isi testimoni hanya dengan ulasan asli pembeli.
+
+**Google Analytics** — isi `SITE_CONFIG.gaId` dengan ID `G-XXXXXXXXXX` (buat properti GA4 di analytics.google.com). Kosong = tidak ada pelacakan.
+
+**PWA** — `manifest.webmanifest`, `sw.js`, dan ikon (`icon-192.png`, `icon-512.png`) membuat website bisa dipasang ke layar utama HP. Service worker memakai network-first sehingga update tetap langsung tampil.
+
+**SEO** — `sitemap.xml`, canonical, Twitter card, dan data terstruktur AutoDealer. Daftarkan alamat website di Google Search Console lalu kirim `https://jidandan187.github.io/showroom/sitemap.xml`. Ganti `og:image` di index.html dengan foto showroom milikmu agar preview link WhatsApp memakai foto sendiri.
+
+**Domain sendiri (opsional)** — beli domain, lalu di repo GitHub: Settings → Pages → Custom domain. Atur DNS: record `A` ke 185.199.108.153 / .109.153 / .110.153 / .111.153 (domain utama) atau `CNAME` ke `jidandan187.github.io` (subdomain `www`). Setelah domain aktif, ganti URL di `canonical`, `og:url`, JSON-LD, dan `sitemap.xml`. Authorized domains Firebase (Authentication → Settings) juga harus ditambah domain baru.
+
+**Belum dibuat:** notifikasi email saat ada pendaftar baru. Itu butuh Cloud Functions (paket Firebase Blaze berbayar). Sementara, lihat pendaftar di Firebase Console → Authentication → Users.
